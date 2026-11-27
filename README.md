@@ -201,9 +201,16 @@ ADMIN_PASSWORD=AdminSecurePass@2026
 Copy `frontend/.env.example` to `frontend/.env`:
 
 ```env
-VITE_API_URL=http://localhost:5000/api
-VITE_SOCKET_URL=http://localhost:5000
+VITE_API_URL=/api
+VITE_SOCKET_URL=http://localhost:3000
 ```
+
+> **⚡ Unified Port 3000 Proxy**:
+> Vite runs on strict port 3000 (`http://localhost:3000`) and proxies all `/api` requests and `/socket.io` websockets directly to the Express backend on port 5000.
+> This allows you to:
+> 1. View the web frontend in your browser at `http://localhost:3000`.
+> 2. **Run Postman API requests directly using port 3000** (e.g. `http://localhost:3000/api/auth/login`, `http://localhost:3000/api/events`).
+> 3. Alternatively, direct backend requests to `http://localhost:5000/api/...` also work seamlessly.
 
 ---
 
@@ -327,6 +334,47 @@ npm run test:e2e
 | **Admin** | `admin@eventpass.com` | `AdminSecurePass@2026` | Full platform control, user toggle, all bookings, platform analytics |
 | **Organiser** | `events@eventpass.com` | `Organiser@2026` | Create events, dynamic ticket tiers, attendee lists, revenue analytics |
 | **Attendee** | *Register any new account* | *Any 6+ chars* | Browse events, reserve seats, view digital passes, cancel bookings |
+
+---
+
+## 📮 Running Postman API Requests on Port 3000
+
+When running both Backend (`port 5000`) and Frontend (`port 3000`), the Vite development server provides transparent reverse-proxying. You can send all Postman requests directly to **port 3000**:
+
+```text
+Base URL for Postman: http://localhost:3000/api
+```
+
+### Example Postman Requests on Port 3000:
+
+1. **Health Check**:
+   - `GET http://localhost:3000/api/health`
+2. **Login as Admin**:
+   - `POST http://localhost:3000/api/auth/login`
+   - Body (JSON):
+     ```json
+     {
+       "email": "admin@eventpass.com",
+       "password": "AdminSecurePass@2026"
+     }
+     ```
+3. **List Events**:
+   - `GET http://localhost:3000/api/events`
+4. **Get Single Event**:
+   - `GET http://localhost:3000/api/events/<event_id>`
+5. **Book Tickets**:
+   - `POST http://localhost:3000/api/bookings`
+   - Headers: `Authorization: Bearer <your_jwt_token>`
+   - Body (JSON):
+     ```json
+     {
+       "eventId": "<event_id>",
+       "ticketCategoryId": "<ticket_category_id>",
+       "numberOfTickets": 2
+     }
+     ```
+
+*(Direct requests to `http://localhost:5000/api/...` also work identically).*
 
 ---
 

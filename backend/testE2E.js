@@ -2,7 +2,7 @@
  * Comprehensive Automated End-to-End Verification Test for EventPass
  */
 
-const BASE_URL = 'http://localhost:3000/api';
+const BASE_URL = process.env.TEST_API_URL || 'http://localhost:5000/api';
 
 const runTests = async () => {
   console.log('\n============================================================');
